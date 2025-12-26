@@ -1,0 +1,9 @@
+GET https://api.weather.gov/points/47.61141478648584,-122.3351405954956
+User-Agent: SK_Console
+accept: application/geo+json
+
+###
+
+GET https://api.weather.gov/gridpoints/SEW/125,68/forecast
+User-Agent: SK_Console
+accept: application/geo+json

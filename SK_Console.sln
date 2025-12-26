@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SK_Console", "SK_Console.csproj", "{35F21E1F-52E6-EAA8-43C7-FB39F0343EDA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{35F21E1F-52E6-EAA8-43C7-FB39F0343EDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35F21E1F-52E6-EAA8-43C7-FB39F0343EDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35F21E1F-52E6-EAA8-43C7-FB39F0343EDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35F21E1F-52E6-EAA8-43C7-FB39F0343EDA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {36DEC6E9-B7F4-4185-8652-41938C7FBE2E}
+	EndGlobalSection
+EndGlobal
