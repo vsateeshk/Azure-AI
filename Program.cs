@@ -8,19 +8,20 @@ using System.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ModelContextProtocol.Client;
+using Microsoft.Extensions.DependencyInjection;
 #pragma warning disable SKEXP0001 
 
 namespace SK_DEV
 {
 
-    public  class GetDateTimePlugin
+    public class GetDateTimePlugin
     {
         [KernelFunction("get_current_date_time")]
         [Description("Get the current date and time.")]
         [return: Description("The current date and time in full format.")]
         public string GetCurrentDateTime()
         {
-            return "Date Time is "+DateTime.Now.ToString();
+            return "Date Time is " + DateTime.Now.ToString();
         }
     }
 
@@ -64,20 +65,20 @@ namespace SK_DEV
             {
                 // First API call to get the forecast zone URL
                 string pointsUrl = $"https://api.weather.gov/points/{latitude},{longitude}";
-                
+
                 var request = new HttpRequestMessage(HttpMethod.Get, pointsUrl);
                 request.Headers.Add("User-Agent", "SK_Console");
                 request.Headers.Add("accept", "application/geo+json");
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     return $"Error: Unable to fetch weather data. Status code: {response.StatusCode}";
                 }
 
                 string responseContent = await response.Content.ReadAsStringAsync();
-                
+
                 // Parse the JSON response to extract the forecastZone URL
                 using (JsonDocument doc = JsonDocument.Parse(responseContent))
                 {
@@ -86,14 +87,14 @@ namespace SK_DEV
                         if (properties.TryGetProperty("forecastZone", out JsonElement forecastZone))
                         {
                             string forecastZoneUrl = forecastZone.GetString() ?? "";
-                            
+
                             // Second API call to get the actual forecast
                             var forecastRequest = new HttpRequestMessage(HttpMethod.Get, forecastZoneUrl);
                             forecastRequest.Headers.Add("User-Agent", "SK_Console");
                             forecastRequest.Headers.Add("accept", "application/geo+json");
 
                             var forecastResponse = await _httpClient.SendAsync(forecastRequest);
-                            
+
                             if (forecastResponse.IsSuccessStatusCode)
                             {
                                 string forecastContent = await forecastResponse.Content.ReadAsStringAsync();
@@ -144,8 +145,15 @@ namespace SK_DEV
             builder.Plugins.AddFromType<GetDataAboutRanvitha>();
             builder.Plugins.AddFromType<GetDataAboutKailashya>();
             //  builder.Plugins.AddFromType<GetWeatherForecastPlugin>();
+
             // Build the kernel
-            Kernel kernel = builder.Build();
+            var kernel = builder.Build();
+
+            // Import OpenAPI plugin after kernel is built
+            var kernelPlugin = await kernel.ImportPluginFromOpenApiAsync(
+                pluginName: "customers",
+                uri: new Uri("http://localhost:5080/swagger/v1/swagger.json")
+            );
             // Create chat history
             var history = new ChatHistory(systemMessage: "You are a helpful AI assistant.");
 
@@ -154,16 +162,16 @@ namespace SK_DEV
 
             FunctionChoiceBehaviorOptions functionChoiceBehaviorOptions = new()
             {
-             AllowConcurrentInvocation = true
+                AllowConcurrentInvocation = true
             };
             AzureAIInferencePromptExecutionSettings settings = new()
             {
                 Temperature = 0.9f,
                 MaxTokens = 1500,
-               FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(options: functionChoiceBehaviorOptions),
-               
+                FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(options: functionChoiceBehaviorOptions),
+
             };
-         
+
             // Do not force FunctionChoiceBehavior here; rely on defaults to avoid auto-invocation errors
             // Create a chat history truncation reducer
             var reducer = new ChatHistoryTruncationReducer(targetCount: 10);
@@ -183,17 +191,17 @@ namespace SK_DEV
                 string fullMessage = "";
 
                 history.AddUserMessage(prompt);
-                
+
                 // Use non-streaming for function calling to ensure proper tool invocation
                 var response = await chatCompletionService.GetChatMessageContentAsync(history, settings, kernel);
-                
+
                 // Print and collect response
                 if (response.Content != null)
                 {
                     Console.Write(response.Content);
                     fullMessage = response.Content;
                 }
-                
+
                 // Add response to chat history
                 history.AddAssistantMessage(fullMessage);
 
